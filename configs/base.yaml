@@ -9,7 +9,7 @@ researcher: {impl: extractive}
 critic: {impl: rules}
 writer: {impl: extractive}
 judge: {impl: heuristic}
-trace: {impl: memory}
+trace: {impl: jsonl}
 budget:
   max_researchers: 4
   max_tool_calls_per_researcher: 6

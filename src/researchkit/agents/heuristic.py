@@ -92,6 +92,8 @@ class ExtractiveResearcher:
         )
         # The question alone: planner objectives often add boilerplate words that would match anything.
         target = set(content_tokens(task.question))
+        # Short questions would otherwise need every word in one sentence.
+        threshold = min(self.params.min_overlap, max(1, len(target) // 2))
         scored: list[tuple[int, str, str]] = []
         sources: list[str] = []
         try:
@@ -103,7 +105,7 @@ class ExtractiveResearcher:
                     sources.append(page.url)
                     for sentence in sentences(page.text):
                         score = len(target & set(content_tokens(sentence)))
-                        if score >= self.params.min_overlap:
+                        if score >= threshold:
                             scored.append((score, page.url, sentence))
         except ToolCallLimit:
             self.ctx.tracer.emit(agent, "tool.limit")

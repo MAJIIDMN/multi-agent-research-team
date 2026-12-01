@@ -1,0 +1,38 @@
+import json
+
+from typer.testing import CliRunner
+
+from researchkit.cli import app
+
+runner = CliRunner()
+
+
+def test_run_writes_report_result_and_trace(tmp_path):
+    result = runner.invoke(
+        app,
+        [
+            "run",
+            "How much electricity does the tidal plant supply?",
+            "-s",
+            f"runs_dir={tmp_path}",
+            "--no-show",
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    (run_dir,) = tmp_path.iterdir()
+    assert "70 percent" in (run_dir / "report.md").read_text()
+    assert json.loads((run_dir / "result.json").read_text())["system"] == "multi"
+    assert (run_dir / "trace.jsonl").stat().st_size > 0
+
+
+def test_bad_override_fails_with_message(tmp_path):
+    result = runner.invoke(
+        app, ["run", "q", "-s", "planner.impl=nope", "-s", f"runs_dir={tmp_path}"]
+    )
+    assert result.exit_code != 0
+    assert "nope" in str(result.exception)
+
+
+def test_stages_lists_builtin_names():
+    result = runner.invoke(app, ["stages"])
+    assert "extractive" in result.output and "passthrough" in result.output

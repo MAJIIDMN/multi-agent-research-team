@@ -1,0 +1,67 @@
+"""`researchkit` command line."""
+
+from __future__ import annotations
+
+import asyncio
+from pathlib import Path
+
+import typer
+
+from researchkit.config import load_config
+from researchkit.core import registry
+from researchkit.runtime import build_context, run_question, save_result
+
+app = typer.Typer(no_args_is_help=True, add_completion=False, help="Multi-agent research team.")
+
+CONFIG = typer.Option("configs/systems/multi.yaml", "--config", "-c", help="System config (YAML).")
+OVERRIDE = typer.Option(
+    None, "--set", "-s", help="Config override, e.g. budget.max_critic_rounds=0."
+)
+
+
+@app.command()
+def run(
+    question: str = typer.Argument(..., help="The research question."),
+    config: Path = CONFIG,
+    override: list[str] = OVERRIDE,
+    show: bool = typer.Option(True, help="Print the report."),
+) -> None:
+    """Research one question and write report.md, result.json and trace.jsonl under runs/<id>/."""
+    cfg = load_config(config, override)
+    ctx = build_context(cfg)
+    result = asyncio.run(run_question(question, ctx))
+    report = save_result(result, ctx.run_dir)
+    if show:
+        typer.echo(result.report.markdown)
+    u = result.usage
+    typer.echo(
+        f"system={result.system} run={result.run_id} sources={len(result.sources)} "
+        f"citations={len(result.report.citations)} invalid={len(result.report.invalid_citations)} "
+        f"llm_calls={u.calls} cost=${u.cost_usd:.4f} time={result.duration_s:.2f}s",
+        err=True,
+    )
+    for error in result.errors:
+        typer.echo(f"warning: {error}", err=True)
+    typer.echo(f"report: {report}", err=True)
+
+
+@app.command()
+def stages() -> None:
+    """List the registered implementation names for every stage."""
+    for name, reg in [
+        ("orchestrator", registry.ORCHESTRATORS),
+        ("llm", registry.LLM_CLIENTS),
+        ("search", registry.SEARCH),
+        ("fetcher", registry.FETCHERS),
+        ("planner", registry.PLANNERS),
+        ("researcher", registry.RESEARCHERS),
+        ("critic", registry.CRITICS),
+        ("writer", registry.WRITERS),
+        ("judge", registry.JUDGES),
+        ("trace", registry.TRACE_SINKS),
+    ]:
+        typer.echo(f"{name:<13} {', '.join(reg.names())}")
+
+
+if __name__ == "__main__":
+    app()

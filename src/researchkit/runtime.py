@@ -67,3 +67,12 @@ async def run_question(question: str, ctx: RunContext) -> RunResult:
 def run(question: str, config: ResearchConfig, settings: Settings | None = None) -> RunResult:
     """Synchronous entry point: one question, one fresh context."""
     return asyncio.run(run_question(question, build_context(config, settings)))
+
+
+def save_result(result: RunResult, run_dir: Path) -> Path:
+    """Writes report.md and result.json next to the trace. Returns the report path."""
+    run_dir.mkdir(parents=True, exist_ok=True)
+    (run_dir / "result.json").write_text(result.model_dump_json(indent=2), encoding="utf-8")
+    report = run_dir / "report.md"
+    report.write_text(result.report.markdown, encoding="utf-8")
+    return report

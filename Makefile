@@ -2,8 +2,10 @@
 unexport PYTHONPATH
 # --no-sync: keep whichever extras `make setup` installed.
 RUN := uv run --no-sync
+CONFIG ?= configs/systems/multi.yaml
+QUESTION ?= How did kelp farming change the economy, and how did the tern colony recover?
 
-.PHONY: help setup lint format test
+.PHONY: help setup lint format test run stages
 
 help:             ## list targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*##/\t/'
@@ -21,3 +23,9 @@ format:           ## apply ruff fixes and formatting
 
 test:             ## offline test suite (no network, no API keys)
 	$(RUN) pytest
+
+run:              ## research QUESTION with CONFIG (offline by default), output under runs/<id>/
+	$(RUN) researchkit run "$(QUESTION)" -c $(CONFIG)
+
+stages:           ## list the implementations each stage can use
+	$(RUN) researchkit stages
