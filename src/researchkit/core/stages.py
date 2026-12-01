@@ -66,7 +66,9 @@ class Critic(Protocol):
 class Writer(Protocol):
     """May cite only URLs present in `notes`; the orchestrator rejects any other URL."""
 
-    async def write(self, question: str, notes: list[Finding]) -> Report: ...
+    async def write(
+        self, question: str, plan: list[SubQuestion], notes: list[Finding]
+    ) -> Report: ...
 
 
 class Judge(Protocol):

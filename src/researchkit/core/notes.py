@@ -15,9 +15,16 @@ class NotesStore:
         self._pages: dict[str, Page] = {}
         self._queries: set[str] = set()
 
+    @staticmethod
+    def _query_key(query: str) -> str:
+        return " ".join(query.lower().split())
+
+    def query_seen(self, query: str) -> bool:
+        return self._query_key(query) in self._queries
+
     def claim_query(self, query: str) -> bool:
         """True the first time a normalised query is seen; False means another worker ran it."""
-        key = " ".join(query.lower().split())
+        key = self._query_key(query)
         if key in self._queries:
             return False
         self._queries.add(key)
