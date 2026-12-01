@@ -1,0 +1,21 @@
+# Defaults shared by every system. Variants `extends:` this file and list only what they change.
+name: base
+orchestrator: {impl: multi_agent}
+llm: {impl: scripted}
+search: {impl: fixture, path: data/fixtures}
+fetcher: {impl: fixture, path: data/fixtures}
+planner: {impl: heuristic}
+researcher: {impl: extractive}
+critic: {impl: rules}
+writer: {impl: extractive}
+judge: {impl: heuristic}
+trace: {impl: memory}
+budget:
+  max_researchers: 4
+  max_tool_calls_per_researcher: 6
+  max_critic_rounds: 2
+  researcher_timeout_s: 120
+  run_timeout_s: 900
+concurrency: {llm: 4, search: 4, fetch: 8}
+pricing: configs/pricing.yaml
+runs_dir: runs
