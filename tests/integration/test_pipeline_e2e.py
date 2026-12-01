@@ -1,6 +1,8 @@
 import json
+from pathlib import Path
 
 import pytest
+import yaml
 
 from researchkit.config import load_config
 from researchkit.runtime import build_context, run_question
@@ -86,3 +88,40 @@ async def test_failing_researcher_is_reported_not_fatal(tmp_path, monkeypatch):
     result = await pipeline.run(QUESTION)
     assert any("search provider down" in e for e in result.errors)
     assert result.report.citations
+
+
+async def test_llm_stages_run_end_to_end_with_scripted_model(tmp_path):
+    energy = "https://marrow-isle.example/energy"
+    quote = "Marrow Isle opened a tidal energy plant in Hollin Sound in 2019."
+    task = {
+        "question": "tidal plant",
+        "objective": "o",
+        "boundaries": [],
+        "queries": ["tidal energy plant"],
+    }
+    responses = {
+        "PlanOut": [{"sub_questions": [task]}],
+        "ExtractOut": [{"findings": [{"claim": "Opened 2019", "quote": quote, "url": energy}]}],
+        "CritiqueOut": [{"approved": True, "issues": [], "follow_ups": []}],
+        "ReportOut": [{"markdown": "# Tidal\n\nThe plant opened in 2019 [1]."}],
+    }
+    path = tmp_path / "scripted.yaml"
+    path.write_text(
+        yaml.safe_dump(
+            {
+                "extends": str(Path("configs/systems/multi.yaml").resolve()),
+                "llm": {"impl": "scripted", "responses": responses},
+                "planner": {"impl": "llm"},
+                "researcher": {"impl": "llm", "rounds": 1},
+                "critic": {"impl": "llm"},
+                "writer": {"impl": "llm"},
+                "runs_dir": str(tmp_path),
+            }
+        )
+    )
+    cfg = load_config(path)
+    result = await run_question("When did the tidal plant open?", build_context(cfg, run_id="llm"))
+    assert result.errors == []
+    assert result.report.citations == [energy]
+    assert result.report.invalid_citations == []
+    assert result.usage.calls == 4
