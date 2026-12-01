@@ -10,7 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from researchkit.core.context import RunContext
 from researchkit.core.registry import CRITICS, WRITERS, NoParams
 from researchkit.core.schemas import Critique, Finding, Report, SubQuestion
-from researchkit.core.text import content_tokens
+from researchkit.core.text import keywords
 
 
 class NoCritic:
@@ -70,7 +70,7 @@ class RulesCritic:
         return Critique(approved=not follow_ups, issues=issues, follow_ups=follow_ups)
 
     def _fresh_query(self, question: str) -> str:
-        base = " ".join(content_tokens(question)) or question
+        base = " ".join(keywords(question)) or question
         for suffix in ("", " details", " background", " history", " statistics"):
             if not self.ctx.notes.query_seen(base + suffix):
                 return base + suffix

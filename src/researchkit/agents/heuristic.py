@@ -90,7 +90,8 @@ class ExtractiveResearcher:
         session = self.ctx.tools.session(
             agent, self.ctx.config.budget.max_tool_calls_per_researcher
         )
-        target = set(content_tokens(f"{task.question} {task.objective}"))
+        # The question alone: planner objectives often add boilerplate words that would match anything.
+        target = set(content_tokens(task.question))
         scored: list[tuple[int, str, str]] = []
         sources: list[str] = []
         try:

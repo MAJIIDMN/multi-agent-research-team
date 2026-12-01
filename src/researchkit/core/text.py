@@ -134,8 +134,24 @@ def tokens(text: str) -> list[str]:
     return _WORD.findall(text.lower())
 
 
-def content_tokens(text: str) -> list[str]:
+def stem(token: str) -> str:
+    """Crude suffix stripping so "recovered" matches "recover"; good enough for lexical baselines."""
+    if len(token) > 5 and token.endswith("ies"):
+        return token[:-3] + "y"
+    for suffix in ("ing", "ed", "es", "s"):
+        if len(token) > len(suffix) + 3 and token.endswith(suffix):
+            return token[: -len(suffix)]
+    return token
+
+
+def keywords(text: str) -> list[str]:
+    """Content words as written, for building search queries."""
     return [t for t in tokens(text) if t not in STOPWORDS and len(t) > 1]
+
+
+def content_tokens(text: str) -> list[str]:
+    """Stemmed content words, for matching."""
+    return [stem(t) for t in keywords(text)]
 
 
 def sentences(text: str) -> list[str]:

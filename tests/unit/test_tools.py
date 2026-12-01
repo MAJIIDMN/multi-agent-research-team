@@ -2,7 +2,7 @@ import pytest
 
 from researchkit.core.notes import NotesStore
 from researchkit.core.registry import FETCHERS, SEARCH
-from researchkit.core.text import overlap, sentences
+from researchkit.core.text import content_tokens, overlap, sentences
 from researchkit.core.trace import MemorySink, Tracer
 from researchkit.tools.corpus import load_corpus
 from researchkit.tools.toolbox import Toolbox, ToolCallLimit
@@ -72,3 +72,13 @@ def test_sentences_skip_headings_and_split_on_terminators():
 def test_overlap_ignores_stopwords():
     assert overlap("the kelp farms", "kelp farms grow") == 1.0
     assert overlap("", "anything") == 0.0
+
+
+def test_content_tokens_stem_common_suffixes():
+    assert content_tokens("recovered farms farming colonies colony") == [
+        "recover",
+        "farm",
+        "farm",
+        "colony",
+        "colony",
+    ]
