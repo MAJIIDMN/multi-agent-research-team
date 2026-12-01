@@ -1,0 +1,10 @@
+# USD per million tokens, first-party Anthropic API rates as of 2026-12-01.
+# Source: https://platform.claude.com/docs/en/about-claude/pricing
+# OpenAI-compatible endpoints differ by provider: add their models here before trusting cost figures.
+# Haiku 5.5 is cheaper up to 100k input tokens; the higher tier is listed so long prompts are not under-counted.
+as_of: "2026-12-01"
+models:
+  claude-opus-5-5: {input: 4.00, output: 20.00}
+  claude-sonnet-5-5: {input: 2.00, output: 10.00}
+  claude-haiku-5-5: {input: 0.10, output: 0.50, long_context_threshold: 100000, long_input: 0.50, long_output: 2.50}
+  scripted: {input: 0.0, output: 0.0}
