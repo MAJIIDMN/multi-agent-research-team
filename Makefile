@@ -4,9 +4,10 @@ unexport PYTHONPATH
 RUN := uv run --no-sync
 CONFIG ?= configs/systems/multi.yaml
 DATASET ?= evals/toy_questions.jsonl
+SYSTEMS ?= configs/systems/single.yaml configs/systems/multi_no_critic.yaml configs/systems/multi.yaml
 QUESTION ?= How did kelp farming change the economy, and how did the tern colony recover?
 
-.PHONY: help setup lint format test run eval stages
+.PHONY: help setup lint format test run eval ablation stages
 
 help:             ## list targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*##/\t/'
@@ -30,6 +31,9 @@ run:              ## research QUESTION with CONFIG (offline by default), output 
 
 eval:             ## run CONFIG over DATASET, write runs/eval-<stamp>-<system>/
 	$(RUN) researchkit eval -c $(CONFIG) -d $(DATASET)
+
+ablation:         ## compare SYSTEMS on DATASET, write runs/ablation-<stamp>/ablation.md
+	$(RUN) researchkit ablation $(foreach c,$(SYSTEMS),-c $(c)) -d $(DATASET)
 
 stages:           ## list the implementations each stage can use
 	$(RUN) researchkit stages

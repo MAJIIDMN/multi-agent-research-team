@@ -48,3 +48,14 @@ def test_eval_writes_rows_and_summary(tmp_path):
     summary = json.loads((out / "summary.json").read_text())
     assert len(rows) == 2 and summary["questions"] == 2
     assert summary["citation_validity"] == 1.0
+
+
+def test_ablation_compares_three_systems(tmp_path):
+    out = tmp_path / "ab"
+    result = runner.invoke(
+        app, ["ablation", "--limit", "2", "--out", str(out), "-s", f"runs_dir={tmp_path}"]
+    )
+    assert result.exit_code == 0, result.output
+    table = (out / "ablation.md").read_text()
+    for system in ("single", "multi_no_critic", "multi"):
+        assert f"| {system} |" in table

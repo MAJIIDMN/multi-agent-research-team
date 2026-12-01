@@ -68,6 +68,38 @@ def eval_(
 
 
 @app.command()
+def ablation(
+    configs: list[Path] = typer.Option(
+        [
+            "configs/systems/single.yaml",
+            "configs/systems/multi_no_critic.yaml",
+            "configs/systems/multi.yaml",
+        ],
+        "--config",
+        "-c",
+        help="Repeat for each system to compare.",
+    ),
+    dataset: Path = typer.Option("evals/toy_questions.jsonl", "--dataset", "-d"),
+    rubric: Path = typer.Option("evals/rubric.yaml", "--rubric"),
+    override: list[str] = OVERRIDE,
+    limit: int = typer.Option(None, help="Only the first N questions."),
+    out: Path = typer.Option(None, help="Output folder (default runs/ablation-<stamp>)."),
+) -> None:
+    """Compare systems on the same questions; writes ablation.md and ablation.json."""
+    from researchkit.evals.ablation import ablate
+    from researchkit.evals.dataset import load_questions, load_rubric
+    from researchkit.runtime import new_run_id
+
+    cfgs = [load_config(c, override) for c in configs]
+    out = out or Path(cfgs[0].runs_dir) / f"ablation-{new_run_id()}"
+    table = asyncio.run(
+        ablate(cfgs, load_questions(dataset, limit), load_rubric(rubric), out, str(dataset))
+    )
+    typer.echo(table)
+    typer.echo(f"results: {out}", err=True)
+
+
+@app.command()
 def stages() -> None:
     """List the registered implementation names for every stage."""
     for name, reg in [
