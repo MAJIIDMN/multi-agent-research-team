@@ -1,0 +1,3 @@
+extends: multi.yaml
+name: live_multi_no_critic
+critic: {impl: none}

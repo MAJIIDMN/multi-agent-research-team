@@ -1,0 +1,14 @@
+# Live runs: Claude for every agent, Tavily search, real page fetches. Needs ANTHROPIC_API_KEY (or an
+# `ant auth login` profile) and TAVILY_API_KEY. Each report is capped at $1.00 of model spend.
+extends: ../base.yaml
+llm: {impl: anthropic, model: claude-opus-5-5, effort: medium}
+search: {impl: tavily, search_depth: basic}
+fetcher: {impl: http}
+planner: {impl: llm}
+researcher: {impl: llm}
+critic: {impl: llm}
+writer: {impl: llm}
+judge: {impl: llm, llm: {impl: anthropic, model: claude-opus-5-5, effort: medium}}
+budget:
+  max_cost_usd: 1.0
+  max_llm_calls: 60

@@ -1,0 +1,7 @@
+# Same team on any OpenAI-compatible endpoint. Set OPENAI_BASE_URL and OPENAI_API_KEY in .env,
+# and add the model's price to configs/pricing.yaml or cost is reported as unknown.
+# Local example: OPENAI_BASE_URL=http://localhost:11434/v1 with model qwen3:8b (Ollama).
+extends: multi.yaml
+name: live_multi_openai
+llm: {impl: openai_compat, model: qwen3:8b}
+judge: {impl: llm, llm: {impl: openai_compat, model: qwen3:8b}}

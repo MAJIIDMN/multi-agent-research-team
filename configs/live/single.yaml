@@ -1,0 +1,9 @@
+# One researcher on the whole question with the team's total tool budget (4 x 6 calls).
+extends: base.yaml
+name: live_single
+planner: {impl: passthrough}
+critic: {impl: none}
+researcher: {impl: llm, rounds: 4, max_findings: 16}
+budget:
+  max_researchers: 1
+  max_tool_calls_per_researcher: 24
