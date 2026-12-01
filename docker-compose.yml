@@ -1,0 +1,13 @@
+services:
+  viewer:
+    build: .
+    ports: ["127.0.0.1:8501:8501"]
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./runs:/app/runs
+      - research-cache:/app/.cache
+
+volumes:
+  research-cache:
