@@ -1,0 +1,9 @@
+# Single-agent baseline: one researcher on the whole question with the team's total tool budget
+# (4 researchers x 6 calls), so the comparison is about structure, not about allowance.
+extends: ../base.yaml
+name: single
+planner: {impl: passthrough}
+critic: {impl: none}
+budget:
+  max_researchers: 1
+  max_tool_calls_per_researcher: 24

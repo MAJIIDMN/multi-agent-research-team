@@ -1,0 +1,4 @@
+# Ablation: the multi-agent system without the critic loop.
+extends: multi.yaml
+name: multi_no_critic
+critic: {impl: none}

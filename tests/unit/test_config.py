@@ -59,4 +59,4 @@ def test_deep_merge_does_not_mutate_inputs():
 
 
 def test_repo_base_config_loads():
-    assert load_config("configs/base.yaml").orchestrator.impl == "multi_agent"
+    assert load_config("configs/base.yaml").orchestrator.impl == "pipeline"

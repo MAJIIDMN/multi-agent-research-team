@@ -48,7 +48,7 @@ class ResearchConfig(BaseModel):
         default_factory=list,
         description="Modules imported first, so project-specific adapters can register themselves.",
     )
-    orchestrator: StageSpec = StageSpec(impl="multi_agent")
+    orchestrator: StageSpec = StageSpec(impl="pipeline")
     llm: StageSpec = StageSpec(impl="scripted")
     search: StageSpec = StageSpec(impl="fixture")
     fetcher: StageSpec = StageSpec(impl="fixture")

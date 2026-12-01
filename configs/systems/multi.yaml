@@ -1,0 +1,3 @@
+# Offline multi-agent system: clause planner, parallel extractive researchers, rules critic.
+extends: ../base.yaml
+name: multi

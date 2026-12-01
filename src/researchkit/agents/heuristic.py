@@ -11,7 +11,7 @@ from typing import Any
 from pydantic import BaseModel, ConfigDict, Field
 
 from researchkit.core.context import RunContext
-from researchkit.core.registry import PLANNERS, RESEARCHERS
+from researchkit.core.registry import PLANNERS, RESEARCHERS, NoParams
 from researchkit.core.schemas import Finding, Findings, SubQuestion
 from researchkit.core.text import content_tokens, sentences
 from researchkit.tools.toolbox import ToolCallLimit
@@ -55,6 +55,17 @@ class HeuristicPlanner:
             )
         self.ctx.tracer.emit("planner", "plan", sub_questions=[s.question for s in plan])
         return plan
+
+
+class PassthroughPlanner:
+    """No decomposition: the whole question goes to one researcher. Used by the single-agent baseline."""
+
+    def __init__(self, ctx: RunContext) -> None:
+        self.ctx = ctx
+
+    async def plan(self, question: str) -> list[SubQuestion]:
+        self.ctx.tracer.emit("planner", "plan", sub_questions=[question])
+        return [SubQuestion(id="s1", question=question, objective=question, queries=[question])]
 
 
 class ExtractiveResearcherParams(BaseModel):
@@ -114,6 +125,11 @@ class ExtractiveResearcher:
 @PLANNERS.register("heuristic", params=HeuristicPlannerParams)
 def _planner(params: HeuristicPlannerParams, ctx: RunContext, **_: Any) -> HeuristicPlanner:
     return HeuristicPlanner(params, ctx)
+
+
+@PLANNERS.register("passthrough")
+def _passthrough(params: NoParams, ctx: RunContext, **_: Any) -> PassthroughPlanner:
+    return PassthroughPlanner(ctx)
 
 
 @RESEARCHERS.register("extractive", params=ExtractiveResearcherParams)

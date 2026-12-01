@@ -1,6 +1,6 @@
 # Defaults shared by every system. Variants `extends:` this file and list only what they change.
 name: base
-orchestrator: {impl: multi_agent}
+orchestrator: {impl: pipeline}
 llm: {impl: scripted}
 search: {impl: fixture, path: data/fixtures}
 fetcher: {impl: fixture, path: data/fixtures}
