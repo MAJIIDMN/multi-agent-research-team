@@ -36,3 +36,15 @@ def test_bad_override_fails_with_message(tmp_path):
 def test_stages_lists_builtin_names():
     result = runner.invoke(app, ["stages"])
     assert "extractive" in result.output and "passthrough" in result.output
+
+
+def test_eval_writes_rows_and_summary(tmp_path):
+    out = tmp_path / "ev"
+    result = runner.invoke(
+        app, ["eval", "--limit", "2", "--out", str(out), "-s", f"runs_dir={tmp_path}"]
+    )
+    assert result.exit_code == 0, result.output
+    rows = (out / "results.jsonl").read_text().splitlines()
+    summary = json.loads((out / "summary.json").read_text())
+    assert len(rows) == 2 and summary["questions"] == 2
+    assert summary["citation_validity"] == 1.0

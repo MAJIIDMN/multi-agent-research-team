@@ -3,6 +3,7 @@
 import researchkit.agents.heuristic
 import researchkit.agents.rules
 import researchkit.core.trace
+import researchkit.evals.judges
 import researchkit.llm.scripted
 import researchkit.orchestrators
 import researchkit.tools.fixture  # noqa: F401

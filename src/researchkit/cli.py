@@ -45,6 +45,28 @@ def run(
     typer.echo(f"report: {report}", err=True)
 
 
+@app.command("eval")
+def eval_(
+    config: Path = CONFIG,
+    dataset: Path = typer.Option("evals/toy_questions.jsonl", "--dataset", "-d"),
+    rubric: Path = typer.Option("evals/rubric.yaml", "--rubric"),
+    override: list[str] = OVERRIDE,
+    limit: int = typer.Option(None, help="Only the first N questions."),
+    out: Path = typer.Option(None, help="Output folder (default runs/eval-<stamp>-<system>)."),
+) -> None:
+    """Run one system over a question set; writes results.jsonl and summary.json."""
+    from researchkit.evals.dataset import load_questions, load_rubric
+    from researchkit.evals.runner import run_eval
+    from researchkit.runtime import new_run_id
+
+    cfg = load_config(config, override)
+    out = out or Path(cfg.runs_dir) / f"eval-{new_run_id()}-{cfg.name}"
+    _, summary = run_eval(cfg, load_questions(dataset, limit), load_rubric(rubric), out)
+    for key, value in summary.items():
+        typer.echo(f"{key:<24} {value}")
+    typer.echo(f"results: {out}", err=True)
+
+
 @app.command()
 def stages() -> None:
     """List the registered implementation names for every stage."""

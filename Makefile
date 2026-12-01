@@ -3,9 +3,10 @@ unexport PYTHONPATH
 # --no-sync: keep whichever extras `make setup` installed.
 RUN := uv run --no-sync
 CONFIG ?= configs/systems/multi.yaml
+DATASET ?= evals/toy_questions.jsonl
 QUESTION ?= How did kelp farming change the economy, and how did the tern colony recover?
 
-.PHONY: help setup lint format test run stages
+.PHONY: help setup lint format test run eval stages
 
 help:             ## list targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/:.*##/\t/'
@@ -26,6 +27,9 @@ test:             ## offline test suite (no network, no API keys)
 
 run:              ## research QUESTION with CONFIG (offline by default), output under runs/<id>/
 	$(RUN) researchkit run "$(QUESTION)" -c $(CONFIG)
+
+eval:             ## run CONFIG over DATASET, write runs/eval-<stamp>-<system>/
+	$(RUN) researchkit eval -c $(CONFIG) -d $(DATASET)
 
 stages:           ## list the implementations each stage can use
 	$(RUN) researchkit stages
