@@ -21,6 +21,12 @@ researchkit = "researchkit.cli:app"
 [project.urls]
 Repository = "https://github.com/MAJIIDMN/multi-agent-research-team"
 
+[project.optional-dependencies]
+llm = [
+    "anthropic>=2.15",
+    "openai>=3.61",
+]
+
 [dependency-groups]
 dev = ["pytest>=8", "anyio>=4.6", "ruff>=0.6", "pre-commit>=4.0"]
 
