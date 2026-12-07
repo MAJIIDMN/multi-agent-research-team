@@ -1,0 +1,12 @@
+# Live team that also buys World Bank data per call from a paid mcp-open-data server
+# (`make serve-paid` in that repo) with testnet USDC on Base Sepolia. Needs the data extra and
+# DATA_WALLET_KEY. Replace the payee with your server's MCPKIT_PAY_TO.
+extends: multi.yaml
+name: live_multi_data
+open_data:
+  server: http://127.0.0.1:8000/mcp
+  payees: ["0x959fE6F95F7e9A8774Fde6A5486F3548Ed873018"]
+  max_usd_per_report: 0.02
+  max_usd_per_call: 0.002
+  max_usd_per_day: 0.50
+  ledger: runs/data-ledger.jsonl
