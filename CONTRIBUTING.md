@@ -1,6 +1,6 @@
 # Contributing
 
-Bug reports, new stage adapters (search providers, planners, critics) and better eval questions are welcome.
+Bug reports, better eval questions and new system configs are welcome. New stage adapters (search providers, planners, critics) belong in [researchkit](https://github.com/MAJIIDMN/researchkit).
 
 ## Setup
 
@@ -15,7 +15,6 @@ make lint test ablation        # all offline: no keys, no network
 
 - One change per pull request, with tests. `make lint test ablation` must pass.
 - Commit messages follow Conventional Commits: `feat(critic): flag single-source claims`.
-- New adapter: follow [docs/extending.md](docs/extending.md). It needs a registered name, a params model and tests that run offline (use `ScriptedLLM` and the fixture corpus).
 - Prompt changes affect results. Say in the description which questions you ran and how the ablation table changed. Paste real output; do not round or estimate numbers.
 - Do not commit API keys, `.env`, `runs/` or `.cache/`. Tavily's terms do not allow redistributing search results.
 

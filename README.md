@@ -12,6 +12,8 @@
 
 Multi-agent research systems cost several times more tokens than one agent with tools. Whether the extra planners, critics and parallel workers buy better reports is an empirical question. This repository answers it with one pipeline and three configs: a single agent, a team without a critic, and a team with a critic loop. All three run on the same question set and are scored with the same metrics.
 
+The pipeline, agents, tools, evals and trace viewer come from [researchkit](https://github.com/MAJIIDMN/researchkit), a separate reusable toolkit pinned to a tag in `pyproject.toml`. This repository holds the experiment: the offline and live system configs, the question set and rubric, the fixture corpus, the results and a Docker image of the viewer.
+
 ## Contents
 
 [Results](#results) · [Features](#features) · [Architecture](#architecture) · [Quickstart](#quickstart) · [Live runs](#live-runs) · [Configuration](#configuration) · [Evaluation](#evaluation) · [Repository layout](#repository-layout) · [Development](#development) · [Design decisions](#design-decisions) · [Limitations](#limitations) · [Roadmap](#roadmap)
@@ -71,7 +73,7 @@ flowchart LR
 - **Writer**: writes Markdown with `[n]` citations from the notes. It sees numbered sources and never writes URLs itself. If it fails, the extractive writer produces the report instead.
 - **Citation check**: runs on every report, whichever writer produced it.
 
-Details: [docs/architecture.md](docs/architecture.md). Adding a stage: [docs/extending.md](docs/extending.md).
+Details: [researchkit architecture](https://github.com/MAJIIDMN/researchkit/blob/main/docs/architecture.md). Adding a stage: [researchkit extending guide](https://github.com/MAJIIDMN/researchkit/blob/main/docs/extending.md).
 
 ## Quickstart
 
@@ -210,23 +212,15 @@ Environment variables (`.env`): `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `OPENAI_B
 ## Repository layout
 
 ```text
-app/                  Streamlit trace viewer
 configs/
   base.yaml           offline defaults
   systems/            single, multi_no_critic, multi (offline)
   live/               the same systems with Claude, Tavily and the HTTP fetcher
   pricing.yaml        dated model prices
 data/fixtures/        fictional corpus for offline runs and tests
-docs/                 architecture and extending guides
+docs/images/          screenshots
 evals/                question set and rubric
-src/researchkit/
-  core/               Protocols, registry, schemas, budget, notes, trace, citation check
-  agents/             heuristic, rules and LLM agents, prompts
-  llm/                anthropic, openai_compat, scripted, metering, pricing
-  tools/              fixture, tavily, http, toolbox
-  evals/              metrics, judges, runner, ablation
-  orchestrators.py    the pipeline
-tests/                unit and integration tests, offline
+tests/                every config loads; each offline system answers with valid citations
 ```
 
 ## Development
@@ -239,7 +233,7 @@ make ablation       # offline three-system comparison, as CI runs it
 uv run pre-commit install
 ```
 
-CI runs lint, tests and the offline ablation on Python 3.11 and 3.13, and posts the ablation table to the job summary. To add an adapter, register a factory and name it in YAML; [docs/extending.md](docs/extending.md) has a complete example.
+CI runs lint, tests and the offline ablation on Python 3.11 and 3.13, and posts the ablation table to the job summary. New stages or adapters go in [researchkit](https://github.com/MAJIIDMN/researchkit) if they help every project ([its extending guide](https://github.com/MAJIIDMN/researchkit/blob/main/docs/extending.md)); otherwise add a package here and list it under `plugins:`.
 
 ## Design decisions
 
